@@ -156,7 +156,7 @@ function setSync(t){$('sync').textContent=t}
 
 const tasks=()=>items.filter(x=>!x.kind);
 const inboxItems=()=>tasks().filter(x=>x.list==='inbox').sort((a,b)=>a.created-b.created);
-const todos=()=>tasks().filter(x=>x.list==='todo').sort((a,b)=>{if(a.date&&b.date)return (a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99'));if(a.date)return -1;if(b.date)return 1;return (a.moved||a.created)-(b.moved||b.created)});
+const todos=()=>tasks().filter(x=>x.list==='todo').sort((a,b)=>{if(a.date&&b.date)return (a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99'));if(a.date)return 1;if(b.date)return -1;return (a.moved||a.created)-(b.moved||b.created)});
 const projects=(s='active')=>items.filter(x=>x.kind==='project'&&x.status===s).sort((a,b)=>a.created-b.created);
 const stepsOf=pid=>todos().filter(x=>x.project===pid);
 const missing=()=>projects().filter(p=>!stepsOf(p.id).length);
