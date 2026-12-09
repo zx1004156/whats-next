@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's Next</title>
+<meta name="claude:search" content="一個依照 GTD（Getting Things Done）觀念做的個人任務管理網頁。想到什麼就打進收件匣，送出後馬上選擇分到待做、專案或長期想做。專案會提醒每個專案都要有下一步行動，另有每週回顧引導與睡前清空模式。類似待辦清單、任務管理 App。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500&family=Inter:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, practical tool; IDEA a desk inbox tray, each slip gets a home right away
+   PICTURE the capture box and the sorting slip under it
+   COLOUR white / ink, signal green for action, mist tint, amber for a missing next step; night green-black
+   TYPE Space Grotesk titles, Inter + Noto Sans TC body
+   LAYOUT capture + inbox on top, tabs of lists below, review as an in-page guide */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ed);--mute:light-dark(#5c6066,#9db3a7);--line:light-dark(#e3e6e4,#1d3328);--mist:light-dark(#eafaf2,#0e2419);--g:#00a862;--gd:light-dark(#007a47,#3fd58f);--card:light-dark(#ffffff,#0b1c13);--warn:light-dark(#9a5b00,#f0b44c);--warnbg:light-dark(#fff4e0,#2a1f0a);--red:light-dark(#c62f27,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans TC",sans-serif;font-weight:500;margin:0;line-height:1.15}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:hover{border-color:var(--mute)}:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+button.pri{background:var(--g);border-color:var(--g);color:#fff}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+input,textarea,select{min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,16px)}
+[hidden]{display:none!important}
+.err{font-size:13px;color:var(--red);min-height:18px}
+.hint{font-size:14px;color:var(--mute);margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.top h1{font-size:clamp(30px,5vw,42px)}
+.topR{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sync{font-size:13px;color:var(--mute);width:100%;text-align:right}
+.revBtn.due{border-color:var(--warn);color:var(--warn);background:var(--warnbg)}
+.cap{display:flex;gap:8px}.cap button{flex:none}
+.linkbtn{background:none;border:0;padding:0;min-height:32px;color:var(--gd);font-size:14px}
+.dump textarea{min-height:140px;resize:vertical}
+</style>
+<header class="top">
+  <h1>What's Next</h1>
+  <div class="topR">
+    <button class="revBtn" id="revBtn" type="button">每週回顧</button>
+  </div>
+  <span class="sync"><span id="sync">準備中…</span> <button class="linkbtn" id="loginBtn" type="button" hidden>登入同步</button><button class="linkbtn" id="logoutBtn" type="button" hidden>登出</button></span>
+</header>
+<style>
+.login{background:var(--mist);border-radius:16px;padding:16px;margin-bottom:14px;display:grid;gap:10px}
+.login .row{display:flex;gap:8px;flex-wrap:wrap}.login .row input{flex:1 1 200px;width:auto}
+</style>
+<form class="login" id="loginForm" hidden>
+  <p class="hint">用和記帳 App（Where's My Money）同一組帳號登入，手機和電腦就會同步。</p>
+  <div class="row"><input type="email" id="email" placeholder="Email" autocomplete="username" required><input type="password" id="password" placeholder="密碼" autocomplete="current-password" required></div>
+  <div class="row"><button class="pri" type="submit">登入</button><button type="button" id="loginX">先不要</button></div>
+  <p class="err" id="loginMsg"></p>
+</form>
+<form class="cap" id="capForm">
+  <input id="cap" placeholder="想到什麼就打進來" autocomplete="off" aria-label="新增到收件匣">
+  <button class="pri" type="submit">送出</button>
+</form>
+<div class="err" id="err"></div>
+<button class="linkbtn" id="dumpToggle" type="button">睡前清空模式：一次寫下所有掛心的事</button>
+<div class="dump" id="dump" hidden>
+  <textarea id="dumpTxt" placeholder="一行一件事。寫完全部放進收件匣，明天再分類。"></textarea>
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+    <button class="pri" id="dumpGo" type="button">全部放進收件匣</button>
+    <button id="dumpX" type="button">收起</button>
+  </div>
+  <p class="hint" id="dumpMsg" style="margin-top:6px;color:var(--gd)"></p>
+</div>
+
+<style>
+.panel{margin:14px 0;background:var(--mist);border-radius:16px;padding:clamp(16px,3vw,24px)}
+.panel .q{font-family:"Space Grotesk","Noto Sans TC",sans-serif;font-size:19px;font-weight:500;margin:12px 0 8px}
+.slip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:clamp(18px,3vw,22px);line-height:1.35;overflow-wrap:anywhere}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button[aria-pressed=true]{border-color:var(--g);background:var(--card);box-shadow:inset 0 0 0 1px var(--g)}
+.form{display:grid;gap:10px;margin-top:12px}
+.form label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.inbox{margin:8px 0 0}
+.inbox h3{font-size:15px;color:var(--mute);margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips button.on{border-color:var(--g);color:var(--gd)}
+</style>
+<div class="inbox" id="inbox"></div>
+<section class="panel" id="panel" hidden aria-live="polite"></section>
+<section class="panel" id="review" hidden aria-live="polite"></section>
+
+<style>
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;border-bottom:1px solid var(--line);margin:22px 0 10px}
+.tabs button{flex:none;border:0;background:none;padding:0 12px;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--mist);color:var(--ink);font-weight:500}
+.tabs b{font-weight:500;margin-left:6px;color:var(--gd)}
+.tabs b.w{color:var(--warn)}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+ul.list .t{flex:1;overflow-wrap:anywhere}
+.meta{display:block;font-size:13px;color:var(--mute)}
+.late{color:var(--red)}
+.chk{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;flex:none;font-size:14px}
+li.done .t{text-decoration:line-through;color:var(--mute)}
+.none{color:var(--mute);font-size:15px;padding:14px 0}
+.proj{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.proj.miss{border-color:var(--warn)}
+.pHead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pHead h3{flex:1;font-size:18px;overflow-wrap:anywhere}
+.flag{font-size:13px;color:var(--warn);background:var(--warnbg);padding:2px 8px;border-radius:8px}
+.add{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.add input[data-addp]{flex:1 1 100%}.add input[type=date]{flex:1 1 170px;width:auto}.add input[type=time]{flex:1 1 150px;width:auto}.add button{flex:none}
+.newP{display:flex;gap:8px;margin-bottom:12px}.newP button{flex:none}
+.steps{display:flex;gap:6px;margin:4px 0 10px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps i.on{background:var(--g)}
+</style>
+<nav class="tabs" id="tabs" role="tablist"></nav>
+<div id="view"></div>
+</div>
+
+<script>
+{
+const TABS={todo:'待做',proj:'專案',some:'長期想做',done:'已完成'};
+const LS='gtd-items-v1';
+let items=[],sb=null,online=false,tab='todo',sel=null,pmode='pick',rev=null,editId=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const MAP={next:'todo',cal:'todo',wait:'todo',some:'some',ref:'some'};
+const norm=x=>{if(x.kind)return x;const y={...x};if(MAP[y.list])y.list=MAP[y.list];return y};
+
+function loadLocal(){try{items=JSON.parse(localStorage.getItem(LS)||'[]').map(norm)}catch(e){items=[]}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){}}
+function put(it){
+  it=JSON.parse(JSON.stringify({...it,_u:Date.now()}));
+  const i=items.findIndex(x=>x.id===it.id);
+  if(i<0)items.push(it);else items[i]=it;
+  lastSig=sig(items);
+  if(online)sb.from(TABLE).upsert({id:it.id,data:it,updated_at:new Date().toISOString()}).then(({error})=>{if(error)setSync('儲存失敗：'+error.message)});else saveLocal();
+  render();
+}
+function del(id){
+  items=items.filter(x=>x.id!==id);
+  lastSig=sig(items);
+  if(online)sb.from(TABLE).delete().eq('id',id).then(({error})=>{if(error)setSync('刪除失敗：'+error.message)});else saveLocal();
+  render();
+}
+const get=id=>items.find(x=>x.id===id);
+function setSync(t){$('sync').textContent=t}
+
+const tasks=()=>items.filter(x=>!x.kind);
+const inboxItems=()=>tasks().filter(x=>x.list==='inbox').sort((a,b)=>a.created-b.created);
+const todos=()=>tasks().filter(x=>x.list==='todo').sort((a,b)=>{if(a.date&&b.date)return (a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99'));if(a.date)return -1;if(b.date)return 1;return (a.moved||a.created)-(b.moved||b.created)});
+const projects=(s='active')=>items.filter(x=>x.kind==='project'&&x.status===s).sort((a,b)=>a.created-b.created);
+const stepsOf=pid=>todos().filter(x=>x.project===pid);
+const missing=()=>projects().filter(p=>!stepsOf(p.id).length);
+const meta=()=>get('meta')||{id:'meta',kind:'meta'};
+
+/* ---------- inbox chips + classify panel ---------- */
+function renderInbox(){
+  const a=inboxItems();
+  $('inbox').innerHTML=a.length?`<h3>收件匣：還沒分類 ${a.length} 件</h3><div class="chips">${a.map(x=>`<button class="${x.id===sel?'on':''}" data-c="pick" data-id="${esc(x.id)}">${esc(x.text)}</button>`).join('')}</div>`:'';
+}
+function projOptions(cur){return '<option value="">不屬於專案</option>'+projects().map(p=>`<option value="${esc(p.id)}"${p.id===cur?' selected':''}>${esc(p.name)}</option>`).join('')}
+function renderPanel(){
+  const p=$('panel'),it=sel&&get(sel);
+  if(!it||it.list!=='inbox'){sel=null;p.hidden=true;return}
+  p.hidden=false;
+  let h=`<input class="slip" id="fSlip" value="${esc(it.text)}" aria-label="內容（可直接修改）"><p class="hint" style="margin-top:4px">可以直接修改文字</p><p class="q">分到哪裡？</p>
+  <div class="opts">
+   <button data-c="mode" data-m="todo" aria-pressed="${pmode==='todo'}">待做</button>
+   <button data-c="mode" data-m="project" aria-pressed="${pmode==='project'}">變成專案</button>
+   <button data-c="file" data-l="some">長期想做</button>
+   <button data-c="later">稍後分類</button>
+   <button data-c="del" data-id="${esc(it.id)}">刪除</button>
+  </div>`;
+  if(pmode==='todo'){
+    h+=`<div class="form">
+     <label>具體要做什麼？<input id="fText" value="${esc(it.text)}"><span class="hint">用動詞開頭、馬上能開始，例如「寫好自我介紹的前三句」</span></label>
+     <div class="two"><label>日期（可不填）<input type="date" id="fDate"></label><label>時間（可不填）<input type="time" id="fTime"></label>
+     <label>所屬專案（可不選）<select id="fProj">${projOptions('')}</select></label></div>
+     <div><button class="pri" data-c="saveTodo">放進待做</button></div><div class="err" id="pErr"></div></div>`;
+  }else if(pmode==='project'){
+    h+=`<div class="form">
+     <label>專案名稱（想達成的結果）<input id="fName" value="${esc(it.text)}"></label>
+     <label>第一步要做什麼？<input id="fStep" placeholder="例如：打開履歷檔，改第一段"><span class="hint">每個專案都要有一個下一步，才不會一直懸在心上</span></label>
+     <div class="two"><label>第一步的日期（可不填）<input type="date" id="fSDate"></label><label>時間（可不填）<input type="time" id="fSTime"></label></div>
+     <div><button class="pri" data-c="saveProj">建立專案</button></div><div class="err" id="pErr"></div></div>`;
+  }
+  p.innerHTML=h;
+}
+
+/* ---------- row templates ---------- */
+function editRow(x){
+  const isT=x.list==='todo';
+  return `<li><div class="form" style="flex:1;margin:0"><label>內容<input id="eText" value="${esc(x.text)}"></label>
+  <div class="two"><label>分類<select id="eList"><option value="todo"${isT?' selected':''}>待做</option><option value="some"${isT?'':' selected'}>長期想做</option></select></label>
+  <label>所屬專案<select id="eProj">${projOptions(x.project||'')}</select></label></div>
+  <div class="two"><label>日期<input type="date" id="eDate" value="${esc(x.date||'')}"></label><label>時間<input type="time" id="eTime" value="${esc(x.time||'')}"></label></div>
+  <span class="hint">分類選長期想做時，日期、時間和專案會清掉</span>
+  <div class="opts"><button class="pri sm" data-c="eSave" data-id="${esc(x.id)}">儲存</button><button class="sm" data-c="eCancel">取消</button></div><div class="err" id="eErr"></div></div></li>`;
+}
+function todoRow(x,showProj=true){
+  if(x.id===editId)return editRow(x);
+  const t=today();let m=[];
+  if(x.date)m.push(`<span class="${x.date<t?'late':''}">${esc(x.date)}${x.time?' '+esc(x.time):''}${x.date<t?'（已過期）':x.date===t?'（今天）':''}</span>`);
+  if(showProj&&x.project){const p=get(x.project);if(p)m.push('專案：'+esc(p.name))}
+  return `<li><button class="chk" data-c="chk" data-id="${esc(x.id)}" aria-label="標記完成"></button><span class="t">${esc(x.text)}${m.length?`<span class="meta">${m.join(' · ')}</span>`:''}</span><button class="sm" data-c="edit" data-id="${esc(x.id)}">編輯</button><button class="sm" data-c="del" data-id="${esc(x.id)}">刪除</button></li>`;
+}
+function someRow(x){if(x.id===editId)return editRow(x);return `<li><span class="t">${esc(x.text)}</span><button class="sm" data-c="toTodo" data-id="${esc(x.id)}">開始做</button><button class="sm" data-c="edit" data-id="${esc(x.id)}">編輯</button><button class="sm" data-c="del" data-id="${esc(x.id)}">刪除</button></li>`}
+function projCard(p){
+  const s=stepsOf(p.id);
+  return `<div class="proj ${s.length?'':'miss'}"><div class="pHead">${p.id===editId?`<input id="eName" value="${esc(p.name)}" style="flex:1 1 200px;width:auto"><button class="pri sm" data-c="pSave" data-id="${esc(p.id)}">儲存</button><button class="sm" data-c="eCancel">取消</button>`:`<h3>${esc(p.name)}</h3>${s.length?'':'<span class="flag">還沒有下一步</span>'}<button class="sm" data-c="edit" data-id="${esc(p.id)}">編輯</button>`}
+  <button class="sm" data-c="pDone" data-id="${esc(p.id)}">專案完成</button><button class="sm" data-c="pDel" data-id="${esc(p.id)}">刪除</button></div>
+  ${s.length?`<ul class="list">${s.map(x=>todoRow(x,false)).join('')}</ul>`:''}
+  <div class="add"><input data-addp="${esc(p.id)}" placeholder="新增下一步行動" aria-label="新增下一步行動"><input type="date" data-addd="${esc(p.id)}" aria-label="日期"><input type="time" data-addt="${esc(p.id)}" aria-label="時間"><button class="sm" data-c="addStep" data-id="${esc(p.id)}">加入</button></div></div>`;
+}
+const ul=(a,f,empty)=>a.length?`<ul class="list">${a.map(f).join('')}</ul>`:`<p class="none">${empty}</p>`;
+
+/* ---------- tabs ---------- */
+function renderTabs(){
+  const n={todo:todos().length,proj:projects().length,some:tasks().filter(x=>x.list==='some').length,done:0};
+  const w=missing().length;
+  $('tabs').innerHTML=Object.keys(TABS).map(k=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${TABS[k]}${k==='proj'&&w?`<b class="w">${w} 缺下一步</b>`:n[k]?`<b>${n[k]}</b>`:''}</button>`).join('');
+  let h='';
+  if(tab==='todo')h=ul(todos(),x=>todoRow(x),'沒有待做的事。');
+  else if(tab==='proj'){
+    h=`<div class="newP"><input id="newP" placeholder="新專案：例如「找到社內SE工作」"><button data-c="newProj">新增專案</button></div>`;
+    const ps=projects().sort((a,b)=>stepsOf(a.id).length-stepsOf(b.id).length);
+    h+=ps.length?ps.map(projCard).join(''):'<p class="none">需要兩個步驟以上的事，就建一個專案。</p>';
+  }
+  else if(tab==='some')h=ul(tasks().filter(x=>x.list==='some'),someRow,'夢想、旅行、以後想學的，都可以放這裡。');
+  else{
+    const d=[...tasks().filter(x=>x.list==='done'),...projects('done')].sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+    h=ul(d,x=>`<li class="done"><span class="t">${x.kind?'專案：'+esc(x.name):esc(x.text)}</span><button class="sm" data-c="${x.kind?'pUndo':'undo'}" data-id="${esc(x.id)}">復原</button><button class="sm" data-c="del" data-id="${esc(x.id)}">刪除</button></li>`,'還沒有完成的項目。');
+  }
+  $('view').innerHTML=h;
+}
+
+/* ---------- weekly review ---------- */
+const REV=[
+ ['清空收件匣','把還沒分類的事都分好。點上方收件匣的項目就能分類。'],
+ ['看過待做','做完的打勾，不想做的刪掉或改成長期。'],
+ ['每個專案都有下一步','沒有下一步的專案，補一個具體行動。'],
+ ['翻翻長期想做','有沒有哪件事現在可以開始了？']
+];
+function renderReview(){
+  const r=$('review');
+  if(rev===null){r.hidden=true;return}
+  r.hidden=false;
+  const [t,d]=REV[rev];
+  let h=`<div class="steps">${REV.map((_,i)=>`<i class="${i<=rev?'on':''}"></i>`).join('')}</div>
+  <h2 style="font-size:22px">${rev+1}. ${t}</h2><p class="hint" style="margin:4px 0 12px">${d}</p>`;
+  if(rev===0){const n=inboxItems().length;h+=`<p>${n?`收件匣還有 ${n} 件。`:'收件匣已經清空了。'}</p>`}
+  else if(rev===1)h+=ul(todos(),x=>todoRow(x),'沒有待做的事。');
+  else if(rev===2){const m=missing();h+=m.length?m.map(projCard).join(''):'<p>每個專案都有下一步了。</p>'}
+  else h+=ul(tasks().filter(x=>x.list==='some'),someRow,'長期想做是空的。');
+  h+=`<div class="opts" style="margin-top:14px">${rev>0?'<button data-c="rPrev">上一步</button>':''}<button class="pri" data-c="rNext">${rev<3?'下一步':'完成回顧'}</button><button data-c="rX">先離開</button></div>`;
+  r.innerHTML=h;
+}
+function renderRevBtn(){
+  const l=meta().lastReview,b=$('revBtn');
+  let days=l?Math.round((new Date(today())-new Date(l))/864e5):null;
+  b.textContent=days===null?'每週回顧':days===0?'每週回顧（今天做過）':`每週回顧（${days} 天前）`;
+  b.classList.toggle('due',days===null||days>=7);
+}
+
+function render(){renderInbox();renderPanel();renderReview();renderTabs();renderRevBtn()}
+const sig=a=>JSON.stringify(a.map(x=>JSON.stringify(Object.keys(x).sort().reduce((o,k)=>(o[k]=x[k],o),{}))).sort());
+let lastSig='',pending=false;
+function busy(){
+  if(editId!==null)return true;
+  const a=document.activeElement;
+  if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&a.id!=='cap')return true;
+  if(!$('panel').hidden)return true;
+  return [...document.querySelectorAll('#view input,#review input')].some(i=>i.value);
+}
+function flush(){if(pending&&!busy()){pending=false;render()}}
+document.addEventListener('focusout',()=>setTimeout(flush,600));
+document.addEventListener('click',()=>setTimeout(flush,600));
+
+/* ---------- actions ---------- */
+function slipSave(){const x=sel&&get(sel),f=$('fSlip');if(!x||!f)return;const v=f.value.trim();if(v&&v!==x.text){x.text=v;put({...x})}}
+function fileInbox(list,extra){const it=get(sel);if(!it)return;put({...it,list,moved:Date.now(),...extra});sel=null;pmode='pick';render()}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;renderTabs();return}
+  const b=e.target.closest('[data-c]');if(!b)return;
+  const c=b.dataset.c,id=b.dataset.id,it=id&&get(id);
+  const perr=m=>{const x=$('pErr');if(x)x.textContent=m};
+  switch(c){
+   case 'pick':sel=id;pmode='pick';render();$('panel').scrollIntoView({block:'nearest'});break;
+   case 'mode':slipSave();pmode=b.dataset.m;renderPanel();{const f=$('fText')||$('fName');if(f)f.focus()}break;
+   case 'later':slipSave();sel=null;render();break;
+   case 'file':slipSave();fileInbox(b.dataset.l);break;
+   case 'saveTodo':{const v=$('fText').value.trim();if(!v)return perr('寫一個具體的動作');const ex={text:v};const d=$('fDate').value,tm=$('fTime').value,p=$('fProj').value;if(d)ex.date=d;if(tm){ex.time=tm;if(!d)ex.date=today()}if(p)ex.project=p;fileInbox('todo',ex);break}
+   case 'saveProj':{const n=$('fName').value.trim(),s=$('fStep').value.trim(),sd=$('fSDate').value,st=$('fSTime').value;if(!n)return perr('寫下專案名稱');const pid=uid();put({id:pid,kind:'project',name:n,status:'active',created:Date.now()});
+     if(s){const ex={text:s,project:pid};if(sd)ex.date=sd;if(st){ex.time=st;if(!sd)ex.date=today()}fileInbox('todo',ex)}else{const x=get(sel);sel=null;pmode='pick';del(x.id);tab='proj'}renderTabs();break}
+   case 'del':if(id===sel)sel=null;del(id);break;
+   case 'chk':put({...it,prev:it.list,list:'done',doneAt:Date.now()});break;
+   case 'undo':put({...it,list:it.prev||'todo'});break;
+   case 'toSome':put({...it,list:'some',date:undefined,time:undefined,project:undefined});break;
+   case 'toTodo':put({...it,list:'todo',moved:Date.now()});break;
+   case 'newProj':{const v=$('newP').value.trim();if(!v)return;put({id:uid(),kind:'project',name:v,status:'active',created:Date.now()});break}
+   case 'addStep':{const inp=document.querySelector(`[data-addp="${CSS.escape(id)}"]`);const v=inp&&inp.value.trim();if(!v)return inp&&inp.focus();const it2={id:uid(),text:v,list:'todo',project:id,created:Date.now(),moved:Date.now()};const d=document.querySelector(`[data-addd="${CSS.escape(id)}"]`).value,tm=document.querySelector(`[data-addt="${CSS.escape(id)}"]`).value;if(d)it2.date=d;if(tm){it2.time=tm;if(!d)it2.date=today()}put(it2);break}
+   case 'edit':editId=id;renderTabs();renderReview();{const f=$('eText')||$('eName');if(f)f.focus()}break;
+   case 'eCancel':editId=null;renderTabs();renderReview();break;
+   case 'eSave':{const v=$('eText').value.trim();if(!v){$('eErr').textContent='內容不能空白';return}
+     const l=$('eList').value,n={...it,text:v,list:l};
+     if(l==='some'){delete n.date;delete n.time;delete n.project}
+     else{const d=$('eDate').value,tm=$('eTime').value,pr=$('eProj').value;if(d)n.date=d;else delete n.date;if(tm){n.time=tm;if(!d)n.date=today()}else delete n.time;if(pr)n.project=pr;else delete n.project;if(it.list!=='todo')n.moved=Date.now()}
+     editId=null;put(n);break}
+   case 'pSave':{const v=$('eName').value.trim();if(!v)return $('eName').focus();editId=null;put({...it,name:v});break}
+   case 'pDone':put({...it,status:'done',doneAt:Date.now()});break;
+   case 'pUndo':put({...it,status:'active'});break;
+   case 'pDel':stepsOf(id).forEach(x=>put({...x,project:undefined}));del(id);break;
+   case 'rNext':if(rev<3){rev++;renderReview()}else{put({...meta(),lastReview:today()});rev=null;render()}break;
+   case 'rPrev':rev--;renderReview();break;
+   case 'rX':rev=null;renderReview();break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.target.tagName!=='INPUT'||e.target.id==='cap')return;
+  if(e.target.id==='eName'){e.preventDefault();document.querySelector('[data-c=pSave]').click();return}
+  const box=e.target.closest('.add,.newP,.form');if(!box)return;
+  const b=box.querySelector('button[data-c]');if(b){e.preventDefault();b.click()}
+});
+$('revBtn').addEventListener('click',()=>{rev=0;sel=null;render();$('review').scrollIntoView({block:'nearest'})});
+$('capForm').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('cap').value.trim();
+  if(!v){$('err').textContent='先輸入一件事';return}
+  const id=uid();sel=id;pmode='pick';put({id,text:v,list:'inbox',created:Date.now()});$('cap').value='';
+});
+$('cap').addEventListener('input',()=>{$('err').textContent=''});
+$('dumpToggle').addEventListener('click',()=>{$('dump').hidden=!$('dump').hidden;if(!$('dump').hidden)$('dumpTxt').focus()});
+$('dumpX').addEventListener('click',()=>{$('dump').hidden=true});
+$('dumpGo').addEventListener('click',()=>{
+  const lines=$('dumpTxt').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const m=$('dumpMsg');
+  if(!lines.length){m.style.color='var(--red)';m.textContent='先寫下至少一件事';return}
+  lines.forEach((l,i)=>put({id:uid(),text:l,list:'inbox',created:Date.now()+i}));
+  $('dumpTxt').value='';m.style.color='';m.textContent=`已放進 ${lines.length} 件。明天再分類，現在可以去睡了。`;
+});
+
+loadLocal();setSync('資料存在這台裝置');render();
+
+const TABLE='gtd_items';
+function applyRemote(){
+  const sg=sig(items);if(sg===lastSig)return;
+  lastSig=sg;if(!busy())render();else pending=true;
+}
+async function startSync(){
+  setSync('同步中…');
+  const {data,error}=await sb.from(TABLE).select('id,data');
+  if(error){setSync('同步失敗：'+error.message);return}
+  const remote=data.map(r=>norm({...r.data,id:r.id}));
+  const ids=new Set(remote.map(x=>x.id));
+  const extra=items.filter(x=>!ids.has(x.id));
+  if(extra.length){const {error:e2}=await sb.from(TABLE).upsert(extra.map(it=>({id:it.id,data:it,updated_at:new Date().toISOString()})));if(e2){setSync('上傳本機資料失敗：'+e2.message);return}}
+  items=[...remote,...extra];online=true;
+  try{localStorage.removeItem(LS)}catch(e){}
+  lastSig=sig(items);render();
+  setSync('已同步，手機和電腦都看得到');
+  $('loginBtn').hidden=true;$('logoutBtn').hidden=false;$('loginForm').hidden=true;
+  sb.channel('gtd-changes').on('postgres_changes',{event:'*',schema:'public',table:TABLE},p=>{
+    if(p.eventType==='DELETE'){const id=p.old&&p.old.id;if(!id)return;items=items.filter(x=>x.id!==id)}
+    else{
+      const it=norm({...p.new.data,id:p.new.id});const k=items.findIndex(x=>x.id===it.id);
+      if(k<0)items.push(it);else if((it._u||0)>=(items[k]._u||0))items[k]=it;else return;
+    }
+    applyRemote();
+  }).subscribe();
+}
+function showLogin(){$('loginForm').hidden=false;$('email').focus()}
+$('loginBtn').addEventListener('click',showLogin);
+$('loginX').addEventListener('click',()=>{$('loginForm').hidden=true});
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginMsg').textContent='登入中…';
+  const {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});
+  if(error){$('loginMsg').textContent='登入失敗：'+error.message;return}
+  $('loginMsg').textContent='';startSync();
+});
+$('logoutBtn').addEventListener('click',async()=>{
+  await sb.auth.signOut();sb.removeAllChannels();online=false;items=[];lastSig='';render();
+  setSync('已登出，資料存在這台裝置');$('logoutBtn').hidden=true;$('loginBtn').hidden=false;
+});
+(async()=>{
+  try{
+    const cfg=await import('./config.js');
+    if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY)return;
+    const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    sb=createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+    const {data:{session}}=await sb.auth.getSession();
+    if(session)startSync();else{setSync('資料存在這台裝置');$('loginBtn').hidden=false}
+  }catch(e){setSync('資料存在這台裝置（無法連線同步）')}
+})();
+}
+</script>
+</body>
+</html>
