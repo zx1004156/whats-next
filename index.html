@@ -23,7 +23,7 @@ button.sm{min-height:36px;padding:0 10px;font-size:14px}
 button.ghost{border-color:transparent;background:transparent}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 input,textarea,select{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);width:100%}
-.wrap{max-width:620px;margin:0 auto;padding:24px 18px 120px}
+.wrap{max-width:620px;margin:0 auto;padding:24px 18px 190px}
 .hint{font-size:14px;color:var(--mute);margin:0}
 .err{font-size:13px;color:var(--red);min-height:18px;margin:0}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -60,23 +60,26 @@ input,textarea,select{min-height:44px;padding:10px 12px;border-radius:12px;borde
 
 <style>
 ul.list{list-style:none;margin:0;padding:0}
-ul.list li{display:flex;gap:12px;align-items:center;padding:11px 12px;border-bottom:1px solid var(--line)}
-ul.list .t{flex:1;overflow-wrap:anywhere;line-height:1.4}
+ul.list li{display:flex;gap:4px;align-items:center;padding:4px 6px 4px 2px;border-bottom:1px solid var(--line)}
+ul.list .t{flex:1;overflow-wrap:anywhere;line-height:1.4;text-align:left;border:0;background:transparent;min-height:48px;padding:8px 6px;border-radius:10px;color:inherit;display:block;cursor:pointer}
+ul.list button.t:hover{background:var(--mist)}
+ul.list span.t{cursor:default}
 .meta{display:block;font-size:13px;color:var(--mute)}
 .late{color:var(--red)}
-.chk{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;flex:none;border:1.5px solid var(--mute);background:transparent}
-.chk.on{background:var(--acc);border-color:var(--acc);color:var(--bg);display:flex;align-items:center;justify-content:center}
-.pen{width:36px;height:36px;min-height:36px;padding:0;border:0;background:transparent;color:var(--mute);flex:none;display:flex;align-items:center;justify-content:center}
-li.hero{background:var(--hero);color:var(--heroInk);border-radius:16px;border-bottom:0;padding:14px;margin-bottom:4px}
-li.hero .chk{border:2px solid var(--heroInk)}
-li.hero .pen{color:var(--heroMute)}
+.chk{width:44px;height:44px;min-height:44px;padding:0;border:0;background:transparent;flex:none;display:flex;align-items:center;justify-content:center;color:var(--bg)}
+.chk i{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--mute);display:flex;align-items:center;justify-content:center}
+.chk.on i{background:var(--acc);border-color:var(--acc)}
+.chk:hover i{border-color:var(--acc)}
+ul.list li.hero{background:var(--hero);color:var(--heroInk);border-radius:16px;border-bottom:0;padding:6px 8px 6px 4px;margin-bottom:4px}
+ul.list li.hero .chk i{border:2px solid var(--heroInk)}
+ul.list li.hero button.t:hover{background:transparent;text-decoration:underline}
 li.hero .lab{display:block;font-size:12px;color:var(--heroMute)}
 li.hero .t>b{font-size:18px;font-weight:500}
 li.hero .meta{color:var(--heroMute)}
-li.done .t{text-decoration:line-through;color:var(--mute)}
+ul.list li.done .t{text-decoration:line-through;color:var(--mute)}
 .sec{margin:20px 0 6px;font-size:14px;color:var(--mute);font-weight:400;font-family:inherit}
 .none{color:var(--mute);font-size:15px;padding:14px 12px}
-li.edit{display:block;background:var(--mist);border-radius:14px;border:0;margin:4px 0}
+ul.list li.edit{display:block;background:var(--mist);border-radius:14px;border:0;margin:4px 0;padding:14px}
 .form{display:grid;gap:10px}
 .form label{font-size:14px;color:var(--mute);display:grid;gap:4px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -89,9 +92,10 @@ li.edit{display:block;background:var(--mist);border-radius:14px;border:0;margin:
 .proj{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;background:var(--card)}
 .proj.miss{border-color:var(--warn)}
 .pHead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pHead h3{flex:1;font-size:18px;overflow-wrap:anywhere}
+.pHead h3{flex:1;font-size:18px;overflow-wrap:anywhere}.pHead h3 button{all:unset;cursor:pointer;display:block;min-height:44px;line-height:44px}.pHead h3 button:focus-visible{outline:2px solid var(--acc)}
 .flag{font-size:13px;color:var(--warn);background:var(--warnBg);padding:2px 8px;border-radius:8px}
-.add{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.addBtn{margin-top:4px}
+.add{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.add .dt{display:flex;gap:8px;flex:1 1 100%;flex-wrap:wrap}
 .add input[data-addp]{flex:1 1 100%}.add input[type=date]{flex:1 1 150px;width:auto}.add input[type=time]{flex:1 1 130px;width:auto}.add button{flex:none}
 .newP{display:flex;gap:8px;margin-bottom:14px}.newP button{flex:none}
 .steps{display:flex;gap:6px;margin:4px 0 12px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps i.on{background:var(--acc)}
@@ -119,6 +123,10 @@ nav.bnav b{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:
 .panel .q{font-family:"Space Grotesk","Noto Sans TC",sans-serif;font-size:18px;margin:0}
 .opts button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}
 .dump textarea{min-height:140px;resize:vertical}
+.toast{position:fixed;left:max(16px,calc(50vw - 294px));right:max(96px,calc(50vw - 218px));bottom:90px;z-index:8;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;font-size:15px}
+.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{background:transparent;border:0;color:inherit;text-decoration:underline;font-weight:500;flex:none}
+.danger{color:var(--red);border-color:transparent;background:transparent}
 </style>
 </div>
 
@@ -130,6 +138,7 @@ nav.bnav b{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:
   <button type="button" data-v="rev"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg>回顧<b id="nbRev" hidden>!</b></button>
 </nav>
 
+<div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button type="button" id="toastUndo">復原</button></div>
 <div class="shade" id="shade" hidden></div>
 <section class="sheet" id="sheet" hidden aria-label="新增與分類">
   <div class="in">
@@ -155,6 +164,7 @@ nav.bnav b{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:
 const LS='gtd-items-v1',TABLE='gtd_items';
 const TITLES={today:'今天',proj:'專案',some:'長期想做',rev:'回顧'};
 let items=[],sb=null,online=false,view='today',sel=null,pmode='pick',rev=null,editId=null,showDone=false;
+const openAdd=new Set();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -164,7 +174,6 @@ const MAP={next:'todo',cal:'todo',wait:'todo',some:'some',ref:'some'};
 const norm=x=>{if(x.kind)return x;const y={...x};if(MAP[y.list])y.list=MAP[y.list];return y};
 const sig=a=>JSON.stringify(a.map(x=>JSON.stringify(Object.keys(x).sort().reduce((o,k)=>(o[k]=x[k],o),{}))).sort());
 let lastSig='',pending=false;
-const PEN='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 const TICK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;stroke-width:3"><path d="M5 12l5 5 9-10"/></svg>';
 
 /* ---------- storage ---------- */
@@ -205,9 +214,16 @@ const revDays=()=>{const l=meta().lastReview;return l?Math.round((new Date(today
 
 /* ---------- row templates ---------- */
 function projOptions(cur){return '<option value="">不屬於專案</option>'+projects().map(p=>`<option value="${esc(p.id)}"${p.id===cur?' selected':''}>${esc(p.name)}</option>`).join('')}
+function fmtDate(ds){
+  const [y,mo,da]=ds.split('-').map(Number);if(!y||!mo||!da)return esc(ds);
+  const d=new Date(y,mo-1,da),n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  const diff=Math.round((d-t0)/864e5),wd='日一二三四五六'[d.getDay()];
+  if(diff===0)return '今天';if(diff===1)return '明天';if(diff===2)return '後天';if(diff===-1)return '昨天';
+  return (y===n.getFullYear()?'':y+'/')+mo+'/'+da+'（'+wd+'）';
+}
 function metaOf(x,showProj){
   const t=today(),m=[];
-  if(x.date){const d=x.date===t?'今天':x.date<t?esc(x.date)+'（已過期）':esc(x.date);m.push(`<span class="${x.date<t?'late':''}">${d}${x.time?' '+esc(x.time):''}</span>`)}
+  if(x.date){m.push(`<span class="${x.date<t?'late':''}">${fmtDate(x.date)}${x.time?' '+esc(x.time):''}${x.date<t?' · 已過期':''}</span>`)}
   if(showProj&&x.project){const p=get(x.project);if(p)m.push('專案：'+esc(p.name))}
   return m.length?`<span class="meta">${m.join(' · ')}</span>`:'';
 }
@@ -218,22 +234,28 @@ function editRow(x){
   <label>所屬專案<select id="eProj">${projOptions(x.project||'')}</select></label></div>
   <div class="two"><label>日期<input type="date" id="eDate" value="${esc(x.date||'')}"></label><label>時間<input type="time" id="eTime" value="${esc(x.time||'')}"></label></div>
   <p class="hint">選「長期想做」時，日期、時間和專案會清掉</p>
-  <div class="opts"><button class="pri sm" data-c="eSave" data-id="${esc(x.id)}">儲存</button><button class="sm" data-c="eCancel">取消</button><button class="sm" data-c="del" data-id="${esc(x.id)}" style="margin-left:auto;color:var(--red)">刪除</button></div><p class="err" id="eErr"></p></div></li>`;
+  <div class="opts"><button class="pri sm" data-c="eSave" data-id="${esc(x.id)}">儲存</button><button class="sm" data-c="eCancel">取消</button><button class="sm danger" data-c="del" data-id="${esc(x.id)}" style="margin-left:auto">刪除</button></div><p class="err" id="eErr"></p></div></li>`;
 }
 function todoRow(x,showProj=true,hero=false){
   if(x.id===editId)return editRow(x);
-  return `<li class="${hero?'hero':''}"><button class="chk" data-c="chk" data-id="${esc(x.id)}" aria-label="標記完成"></button><span class="t">${hero?'<span class="lab">現在做這件</span><b>':''}${esc(x.text)}${hero?'</b>':''}${metaOf(x,showProj)}</span><button class="pen" data-c="edit" data-id="${esc(x.id)}" aria-label="編輯">${PEN}</button></li>`;
+  return `<li class="${hero?'hero':''}"><button class="chk" data-c="chk" data-id="${esc(x.id)}" aria-label="標記完成：${esc(x.text)}"><i></i></button><button class="t" data-c="edit" data-id="${esc(x.id)}" aria-label="編輯：${esc(x.text)}">${hero?'<span class="lab">現在做這件</span><b>':''}${esc(x.text)}${hero?'</b>':''}${metaOf(x,showProj)}</button></li>`;
 }
-function doneRow(x){return `<li class="done">${x.kind?`<span class="chk on" aria-hidden="true">${TICK}</span>`:`<button class="chk on" data-c="undo" data-id="${esc(x.id)}" aria-label="取消完成">${TICK}</button>`}<span class="t">${x.kind?'專案：'+esc(x.name):esc(x.text)}</span>${x.kind?`<button class="sm" data-c="pUndo" data-id="${esc(x.id)}">復原</button>`:''}</li>`}
-function someRow(x){if(x.id===editId)return editRow(x);return `<li><span class="t">${esc(x.text)}</span><button class="sm" data-c="toTodo" data-id="${esc(x.id)}">開始做</button><button class="pen" data-c="edit" data-id="${esc(x.id)}" aria-label="編輯">${PEN}</button></li>`}
+function doneRow(x){return `<li class="done">${x.kind?`<span class="chk on" aria-hidden="true"><i>${TICK}</i></span>`:`<button class="chk on" data-c="undo" data-id="${esc(x.id)}" aria-label="取消完成"><i>${TICK}</i></button>`}<span class="t">${x.kind?'專案：'+esc(x.name):esc(x.text)}</span>${x.kind?`<button class="sm" data-c="pUndo" data-id="${esc(x.id)}">復原</button>`:''}</li>`}
+function someRow(x){if(x.id===editId)return editRow(x);return `<li><button class="t" data-c="edit" data-id="${esc(x.id)}" aria-label="編輯：${esc(x.text)}">${esc(x.text)}</button><button class="sm" data-c="toTodo" data-id="${esc(x.id)}">開始做</button></li>`}
 function projCard(p){
   const s=stepsOf(p.id);
   const head=p.id===editId
-    ?`<input id="eName" value="${esc(p.name)}" style="flex:1 1 200px;width:auto"><button class="pri sm" data-c="pSave" data-id="${esc(p.id)}">儲存</button><button class="sm" data-c="eCancel">取消</button><button class="sm" data-c="pDone" data-id="${esc(p.id)}">專案完成</button><button class="sm" data-c="pDel" data-id="${esc(p.id)}" style="color:var(--red)">刪除</button>`
-    :`<h3>${esc(p.name)}</h3>${s.length?'':'<span class="flag">還沒有下一步</span>'}<button class="pen" data-c="edit" data-id="${esc(p.id)}" aria-label="編輯專案">${PEN}</button>`;
+    ?`<input id="eName" value="${esc(p.name)}" style="flex:1 1 200px;width:auto"><button class="pri sm" data-c="pSave" data-id="${esc(p.id)}">儲存</button><button class="sm" data-c="eCancel">取消</button><button class="sm" data-c="pDone" data-id="${esc(p.id)}">專案完成</button><button class="sm danger" data-c="pDel" data-id="${esc(p.id)}">刪除</button>`
+    :`<h3><button data-c="edit" data-id="${esc(p.id)}" aria-label="編輯專案：${esc(p.name)}">${esc(p.name)}</button></h3>${s.length?'':'<span class="flag">還沒有下一步</span>'}`;
+  const open=openAdd.has(p.id)||!s.length;
+  const add=open
+    ?`<div class="add"><input data-addp="${esc(p.id)}" placeholder="下一步要做什麼？" aria-label="新增下一步行動" style="flex:1 1 200px;width:auto"><button class="pri sm" data-c="addStep" data-id="${esc(p.id)}">加入</button>
+      <button class="linkbtn" data-c="showDT" data-id="${esc(p.id)}">＋ 日期／時間</button>
+      <div class="dt" data-dt="${esc(p.id)}" hidden><input type="date" data-addd="${esc(p.id)}" aria-label="日期" style="flex:1 1 150px;width:auto"><input type="time" data-addt="${esc(p.id)}" aria-label="時間" style="flex:1 1 130px;width:auto"></div></div>`
+    :`<button class="linkbtn addBtn" data-c="openAdd" data-id="${esc(p.id)}">＋ 新增下一步</button>`;
   return `<div class="proj ${s.length?'':'miss'}"><div class="pHead">${head}</div>
   ${s.length?`<ul class="list">${s.map(x=>todoRow(x,false)).join('')}</ul>`:''}
-  <div class="add"><input data-addp="${esc(p.id)}" placeholder="新增下一步行動" aria-label="新增下一步行動"><input type="date" data-addd="${esc(p.id)}" aria-label="日期"><input type="time" data-addt="${esc(p.id)}" aria-label="時間"><button class="sm" data-c="addStep" data-id="${esc(p.id)}">加入</button></div></div>`;
+  ${add}</div>`;
 }
 const ul=(a,f,empty)=>a.length?`<ul class="list">${a.map(f).join('')}</ul>`:`<p class="none">${empty}</p>`;
 
@@ -311,7 +333,8 @@ function renderPanel(){
   if(!it||it.list!=='inbox'){sel=null;p.hidden=true;return}
   p.hidden=false;
   let h=`<input class="slip" id="fSlip" value="${esc(it.text)}" aria-label="內容（可直接修改）"><p class="q">分到哪裡？</p>
-  <div class="opts"><button data-c="mode" data-m="todo" aria-pressed="${pmode==='todo'}">待做</button><button data-c="mode" data-m="project" aria-pressed="${pmode==='project'}">變成專案</button><button data-c="file" data-l="some">長期想做</button><button data-c="later">稍後</button><button data-c="del" data-id="${esc(it.id)}">刪除</button></div>`;
+  <div class="opts"><button data-c="mode" data-m="todo" aria-pressed="${pmode==='todo'}">待做</button><button data-c="mode" data-m="project" aria-pressed="${pmode==='project'}">變成專案</button><button data-c="file" data-l="some">長期想做</button></div>
+  <div class="opts" style="justify-content:space-between"><button class="linkbtn" data-c="later">先留在收件匣</button><button class="linkbtn" data-c="del" data-id="${esc(it.id)}" style="color:var(--red)">不需要，刪除</button></div>`;
   if(pmode==='todo')h+=`<div class="form"><label>具體要做什麼？<input id="fText" value="${esc(it.text)}"><span class="hint">用動詞開頭、馬上能開始，例如「寫好自我介紹的前三句」</span></label>
    <div class="two"><label>日期（不填＝近期就做）<input type="date" id="fDate"></label><label>時間<input type="time" id="fTime"></label></div>
    <label>所屬專案<select id="fProj">${projOptions('')}</select></label>
@@ -330,6 +353,12 @@ function openSheet(pickFirst){
 }
 function closeSheet(){slipSave();$('sheet').hidden=true;$('shade').hidden=true;sel=null;pmode='pick';render()}
 
+let toastT=null,toastFn=null;
+function toast(msg,undo){
+  $('toastTxt').textContent=msg;toastFn=undo;$('toastUndo').hidden=!undo;$('toast').hidden=false;
+  clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;toastFn=null},5000);
+}
+$('toastUndo').addEventListener('click',()=>{const f=toastFn;toastFn=null;$('toast').hidden=true;clearTimeout(toastT);if(f)f()});
 function render(){renderMain();if(!$('sheet').hidden){renderInbox();renderPanel()}}
 
 /* ---------- theme ---------- */
@@ -361,8 +390,10 @@ document.addEventListener('click',e=>{
    case 'saveProj':{const n=$('fName').value.trim(),s=$('fStep').value.trim(),sd=$('fSDate').value,st=$('fSTime').value;if(!n)return perr('寫下專案名稱');
      const pid=uid();put({id:pid,kind:'project',name:n,status:'active',created:Date.now()});
      if(s)fileInbox('todo',addDT({text:s,project:pid},sd,st));else{const x=get(sel);sel=null;pmode='pick';if(x)del(x.id)}break}
-   case 'del':if(id===sel)sel=null;if(id===editId)editId=null;del(id);break;
-   case 'chk':put({...it,prev:it.list,list:'done',doneAt:Date.now()});break;
+   case 'del':{if(id===sel)sel=null;if(id===editId)editId=null;const copy=it&&{...it};del(id);if(copy&&!copy.kind&&copy.list!=='inbox')toast(`已刪除「${copy.text}」`,()=>put(copy));break}
+   case 'chk':{const before={...it};put({...it,prev:it.list,list:'done',doneAt:Date.now()});toast(`已完成「${it.text}」`,()=>put(before));break}
+   case 'openAdd':openAdd.add(id);renderMain();{const f=document.querySelector(`[data-addp="${CSS.escape(id)}"]`);if(f)f.focus()}break;
+   case 'showDT':{const r=document.querySelector(`[data-dt="${CSS.escape(id)}"]`);if(r){r.hidden=false;b.hidden=true}break}
    case 'undo':put({...it,list:it.prev||'todo'});break;
    case 'toTodo':put({...it,list:'todo',moved:Date.now()});break;
    case 'edit':editId=id;renderMain();{const f=$('eText')||$('eName');if(f)f.focus()}break;
@@ -373,7 +404,7 @@ document.addEventListener('click',e=>{
      editId=null;put(n);break}
    case 'pSave':{const v=$('eName').value.trim();if(!v)return $('eName').focus();editId=null;put({...it,name:v});break}
    case 'newProj':{const v=$('newP').value.trim();if(!v)return $('newP').focus();put({id:uid(),kind:'project',name:v,status:'active',created:Date.now()});break}
-   case 'addStep':{const q=a=>document.querySelector(`[${a}="${CSS.escape(id)}"]`);const v=q('data-addp').value.trim();if(!v)return q('data-addp').focus();
+   case 'addStep':{const q=a=>document.querySelector(`[${a}="${CSS.escape(id)}"]`);const v=q('data-addp').value.trim();if(!v)return q('data-addp').focus();openAdd.delete(id);
      put(addDT({id:uid(),text:v,list:'todo',project:id,created:Date.now(),moved:Date.now()},q('data-addd').value,q('data-addt').value));break}
    case 'pDone':editId=null;put({...it,status:'done',doneAt:Date.now()});break;
    case 'pUndo':put({...it,status:'active'});break;
